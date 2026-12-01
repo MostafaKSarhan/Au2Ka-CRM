@@ -60,11 +60,56 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Same-origin assets: cache first, since Vite fingerprints its filenames.
-  if (url.origin === self.location.origin) {
-    event.respondWith(cacheFirst(request));
+  if (url.origin !== self.location.origin) return;
+
+  // صفحة التطبيق تُطلب من الشبكة أولًا، والكاش احتياطٌ عند انقطاعها.
+  //
+  // كانت تُخدَّم من الكاش أولًا مثل بقية الملفات، وهذا صحيح لملفات البناء
+  // لأن أسماءها مبصومة فلا يتكرر اسمٌ بمحتوى مختلف. أما index.html فاسمه
+  // ثابت ومحتواه يتغيّر مع كل نشر — وهو الذي يشير إلى حزمة البناء. فكان
+  // الموظف يبقى على نسخة قديمة بعد كل تحديث، ولا تنفع ترويسات الخادم:
+  // العامل يردّ من الكاش قبل أن يسأل الشبكة أصلًا.
+  if (request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
+    event.respondWith(htmlNetworkFirst(request));
+    return;
   }
+
+  // ملفات البناء وحدها مبصومة الاسم، فالكاش أولًا آمن لها
+  if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
+
+  // الباقي — البيان والأيقونة — شبكةٌ أولًا بكاشٍ احتياطي
+  event.respondWith(shellNetworkFirst(request));
 });
+
+/** صفحة التطبيق: أحدث نسخة ما دامت الشبكة موجودة. */
+async function htmlNetworkFirst(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const response = await fetch(request);
+    if (response.ok) cache.put('/index.html', response.clone());
+    return response;
+  } catch (error) {
+    const cached = (await cache.match(request)) || (await cache.match('/index.html'));
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+async function shellNetworkFirst(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.type === 'basic') cache.put(request, response.clone());
+    return response;
+  } catch (error) {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    throw error;
+  }
+}
 
 async function networkFirst(request) {
   const cache = await caches.open(DATA_CACHE);

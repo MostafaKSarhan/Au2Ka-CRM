@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Download, WifiOff, X } from 'lucide-react';
-import { captureInstallPrompt, isStandalone, promptInstall, watchConnection } from '../../lib/pwa';
+import { Download, RefreshCw, WifiOff, X } from 'lucide-react';
+import {
+  captureInstallPrompt,
+  isStandalone,
+  onUpdateAvailable,
+  promptInstall,
+  watchConnection,
+} from '../../lib/pwa';
 import { useTranslation } from '../../store/LanguageContext';
 
 const DISMISS_KEY = 'au2ka_install_dismissed';
@@ -22,10 +28,16 @@ export function PwaBanner() {
     }
   });
   const [online, setOnline] = useState(navigator.onLine);
+  const [updateReady, setUpdateReady] = useState(false);
 
   useEffect(() => {
     captureInstallPrompt(setCanInstall);
-    return watchConnection(setOnline);
+    const stopWatching = watchConnection(setOnline);
+    const stopListening = onUpdateAvailable(() => setUpdateReady(true));
+    return () => {
+      stopWatching();
+      stopListening();
+    };
   }, []);
 
   function dismiss() {
@@ -40,6 +52,24 @@ export function PwaBanner() {
   async function install() {
     const accepted = await promptInstall();
     if (accepted) setCanInstall(false);
+  }
+
+  // نسخةٌ أحدث جاهزة. تسبق الدعوةَ إلى التثبيت لأن من يعمل على نسخة
+  // قديمة يرى أعطابًا أُصلحت ويشكو منها، فيُفحص ما لا عطب فيه.
+  if (updateReady) {
+    return (
+      <div className="no-print flex flex-wrap items-center justify-center gap-3 bg-emerald-500/15 px-4 py-2 text-[11px] font-bold text-emerald-300">
+        <span className="flex items-center gap-1.5">
+          <RefreshCw size={13} /> {t('pwa_updateReady')}
+        </span>
+        <button
+          onClick={() => window.location.reload()}
+          className="cursor-pointer rounded-lg bg-emerald-500 px-3 py-1 font-bold text-white transition hover:bg-emerald-400"
+        >
+          {t('pwa_updateNow')}
+        </button>
+      </div>
+    );
   }
 
   // Being offline matters more than installing, so it wins the strip.

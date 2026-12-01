@@ -5,7 +5,22 @@
  * would serve stale modules and make every change look like it did nothing.
  */
 
-export function registerServiceWorker() {
+let updateReady = false;
+const updateListeners = new Set<() => void>();
+
+/** يُخبر عندما تصير نسخةٌ أحدث جاهزةً في المتصفح. */
+export function onUpdateAvailable(listener: () => void): () => void {
+  updateListeners.add(listener);
+  if (updateReady) listener();
+  return () => updateListeners.delete(listener);
+}
+
+function announceUpdate() {
+  updateReady = true;
+  updateListeners.forEach(l => l());
+}
+
+export function registerServiceWorker(onUpdateReady: () => void = announceUpdate) {
   if (!('serviceWorker' in navigator)) return;
   if (!import.meta.env.PROD) return;
 
@@ -13,6 +28,21 @@ export function registerServiceWorker() {
     navigator.serviceWorker.register('/sw.js').catch(() => {
       // A failed registration must never break the app itself.
     });
+  });
+
+  // عامل خدمة جديد تولّى الصفحة: النسخة التي تعمل الآن ليست الأحدث.
+  //
+  // كان المستخدم يبقى على نسخة قديمة ولا شيء يخبره، فيشكو من عطبٍ
+  // أُصلح، ونفحص نحن ما لا عطب فيه. وطلبُ «حدّث بالقوة» في كل رسالة
+  // ليس حلًّا: من لا يقرأ الرسالة لا يحدّث. فليقل النظام ذلك بنفسه.
+  if (!onUpdateReady) return;
+
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // أول تولٍّ بعد تثبيتٍ أول ليس تحديثًا، ولا داعي لإزعاج أحد به.
+    if (reloading) return;
+    reloading = true;
+    onUpdateReady();
   });
 }
 

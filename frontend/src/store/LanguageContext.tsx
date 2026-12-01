@@ -1120,6 +1120,8 @@ const translations = {
     pt_noReports: 'لا توجد تقارير شهرية بعد',
 
     // ===== M11 — تطبيق الجوال =====
+    pwa_updateReady: 'صدر تحديث جديد للنظام',
+    pwa_updateNow: 'تحديث الآن',
     pwa_installHint: 'ثبّت النظام كتطبيق على جوالك لفتحٍ أسرع وعملٍ دون اتصال',
     pwa_install: 'تثبيت',
     pwa_offline: 'لا يوجد اتصال — تعرض الشاشات آخر بيانات محفوظة، ولا يمكن الحفظ حتى يعود الاتصال',
@@ -2366,6 +2368,8 @@ const translations = {
     pt_noReports: 'No monthly reports yet',
 
     // ===== M11 — Mobile app =====
+    pwa_updateReady: 'A new version of the system is available',
+    pwa_updateNow: 'Update now',
     pwa_installHint: 'Install the system as an app for faster opening and offline use',
     pwa_install: 'Install',
     pwa_offline: 'No connection — screens show the last saved data and nothing can be saved until it returns',
