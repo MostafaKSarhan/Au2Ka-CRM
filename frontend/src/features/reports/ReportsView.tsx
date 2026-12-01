@@ -153,13 +153,30 @@ function JobCardsReportTab({ onViewJob }: SubReportProps) {
   }
 
   // Export Excel and Share via WhatsApp
-  function handleExportExcelAndWhatsApp() {
+  /**
+   * الملف يحمل كل ما طابق الفلاتر، لا صفحة الشاشة وحدها.
+   *
+   * كان يُبنى من صفحة العرض وحجمها عشرة صفوف، فورشةٌ بمئتين وخمسين
+   * كرتًا تصدّر عشرة وتظنّ أنها صدّرت الكل. خطأٌ لا يُرى إلا بالعدّ،
+   * ولا يشكو منه الملف.
+   */
+  async function fetchAllJobCards() {
+    const q = new URLSearchParams({
+      page: '1', limit: '100000', search: debouncedSearch, status, approvalStatus,
+      technicianName: technician, startDate, endDate, sortBy, sortOrder,
+    });
+    const res = await api.get(`/reports/job-cards?${q.toString()}`);
+    return (res.data?.data?.jobCards || []) as any[];
+  }
+
+  async function handleExportExcelAndWhatsApp() {
     if (data.length === 0) return;
+    const all = (await fetchAllJobCards());
     
     const title = t('rp_jobCardsIntakeMaintenance');
     const dateStr = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US');
     
-    const rowsHtml = data.map((job) => `
+    const rowsHtml = all.map((job: any) => `
       <tr>
         <td style="border: 1px solid #cbd5e1; padding: 8px; font-family: monospace;">${job.jobNumber}</td>
         <td style="border: 1px solid #cbd5e1; padding: 8px; font-weight: bold;">${job.customer?.fullName || ''}</td>
@@ -523,11 +540,17 @@ function CustomersReportTab({ onViewJob }: SubReportProps) {
   }
 
   // Export Excel and Share via WhatsApp
-  function handleExportExcelAndWhatsApp() {
+  async function fetchAllCustomers() {
+    const res = await api.get(`/reports/customers?page=1&limit=100000&search=${debouncedSearch}`);
+    return (res.data?.data?.customers || []) as any[];
+  }
+
+  async function handleExportExcelAndWhatsApp() {
     if (data.length === 0) return;
+    const all = (await fetchAllCustomers());
     const title = t('rp_fullCustomerAnalyticsReport');
     const dateStr = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US');
-    const rowsHtml = data.map((c) => `
+    const rowsHtml = all.map((c: any) => `
       <tr>
         <td style="border: 1px solid #cbd5e1; padding: 8px; font-weight: bold;">${c.fullName}</td>
         <td style="border: 1px solid #cbd5e1; padding: 8px; font-family: monospace;">+${c.mobileNumber}</td>
@@ -759,11 +782,17 @@ function VehiclesReportTab({ onViewJob }: SubReportProps) {
   }
 
   // Export Excel and Share via WhatsApp
-  function handleExportExcelAndWhatsApp() {
+  async function fetchAllVehicles() {
+    const res = await api.get(`/reports/vehicles?page=1&limit=100000&search=${debouncedSearch}`);
+    return (res.data?.data?.vehicles || []) as any[];
+  }
+
+  async function handleExportExcelAndWhatsApp() {
     if (data.length === 0) return;
+    const all = (await fetchAllVehicles());
     const title = t('rp_vehiclesMaintenanceReportAu2ka');
     const dateStr = new Date().toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US');
-    const rowsHtml = data.map((v) => `
+    const rowsHtml = all.map((v: any) => `
       <tr>
         <td style="border: 1px solid #cbd5e1; padding: 8px; font-weight: bold;">${v.brand} ${v.model}</td>
         <td style="border: 1px solid #cbd5e1; padding: 8px; font-family: monospace;">${v.plateNumber}</td>

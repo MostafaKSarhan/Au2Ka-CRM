@@ -89,18 +89,27 @@
     overflow: visible !important;
   }
 
+  /* كل حاوية في الطريق من الجذر إلى الجدول، لا الجذر وحده: الغلاف
+     الخارجي `overflow-hidden`، وبينه وبين المحتوى غلافٌ مرن آخر، وتحته
+     `main` بتمريرٍ رأسي، وتحتها الجدولُ في حاوية بتمريرٍ أفقي. فيكفي أن
+     تبقى واحدةٌ منها مقصوصة ليخرج تقرير من سبع صفحات في صفحة. */
   #root,
-  #root > div {
+  #root div,
+  main,
+  section {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  #root > div,
+  #root > div > div {
     display: block !important;
     height: auto !important;
     min-height: 0 !important;
-    overflow: visible !important;
   }
 
   main {
     height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
     padding: 0 !important;
   }
 
