@@ -92,7 +92,7 @@ export function ReferralsView() {
   async function loadAux() {
     try {
       const [custRes, setRes] = await Promise.all([
-        api.get('/customers', { params: { limit: '100' } }),
+        api.get('/customers/options'),
         api.get('/referrals/settings'),
       ]);
       setCustomers(custRes.data.customers || []);

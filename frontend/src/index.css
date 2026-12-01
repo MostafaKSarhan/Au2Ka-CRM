@@ -79,6 +79,52 @@
     display: none !important;
   }
 
+  /* هيكل التطبيق مصمّم لشاشة لا تتمرّر: الغلاف `overflow-hidden` والمحتوى
+     داخل `overflow-y-auto`. وهو ما يريده المستخدم على الشاشة، ويقصّ عند
+     الطباعة: المتصفح لا يطبع ما لا يراه داخل حاوية مقصوصة، فيخرج تقريرٌ
+     من عشر صفحات في صفحة واحدة. هذه تُسطّح الحاويات لحظة الطباعة وحدها. */
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #root,
+  #root > div {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  main {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  /* الجداول تُقطَّع بين الصفحات بلا قطع صفٍّ في نصفه، والعناوين تبقى مع
+     ما تحتها بدل أن تقف وحدها في آخر صفحة. */
+  table {
+    page-break-inside: auto;
+  }
+
+  tr,
+  img {
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  h1,
+  h2,
+  h3 {
+    page-break-after: avoid;
+  }
+
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;

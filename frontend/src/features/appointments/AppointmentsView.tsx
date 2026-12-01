@@ -95,7 +95,7 @@ export function AppointmentsView() {
 
   async function loadCustomers() {
     try {
-      const res = await api.get('/customers', { params: { limit: '100' } });
+      const res = await api.get('/customers/options');
       setCustomers(res.data.customers || []);
     } catch {
       /* the picker is optional here */

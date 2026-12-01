@@ -9,7 +9,49 @@ const createCustomerSchema = z.object({
   notes: z.string().optional(),
 });
 
+/**
+ * سقف القائمة الموجزة. ورشةٌ بمئتي عميل تملأ قائمةً منسدلة في عشرة
+ * كيلوبايت، وعشرة آلاف عميل لا يصح أن يُحمَّلوا دفعةً في متصفح. وحين
+ * يُبلغ السقف يُقال ذلك في الرد بدل أن تُبتر القائمة صامتةً — وهو
+ * العطب نفسه الذي أخفى تسعين عميلًا من مئة وتسعين.
+ */
+const OPTIONS_CAP = 5000;
+
 export class CustomersController {
+  /**
+   * قائمة موجزة لملء القوائم المنسدلة: الاسم والجوال والسيارات فقط.
+   *
+   * كانت الشاشات تستعمل `GET /customers` لهذا، وهو مسار مُصفّح يقصّ عند
+   * مئة صفّ مهما طُلب. فكانت الورشة ذات المئة والتسعين عميلًا ترى مئةً
+   * منهم في كل قائمة — في المواعيد والاشتراكات والإحالات وكروت الصيانة
+   * — ولا يظهر الباقون أبدًا، بلا رسالة ولا أثر.
+   */
+  static async options(request: FastifyRequest, reply: FastifyReply) {
+    const customers = await prisma.customer.findMany({
+      where: { deletedAt: null },
+      select: {
+        id: true,
+        fullName: true,
+        mobileNumber: true,
+        vehicles: {
+          where: { deletedAt: null },
+          select: { id: true, brand: true, model: true, plateNumber: true },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+      orderBy: { fullName: 'asc' },
+      take: OPTIONS_CAP + 1,
+    });
+
+    const truncated = customers.length > OPTIONS_CAP;
+
+    return reply.send({
+      customers: truncated ? customers.slice(0, OPTIONS_CAP) : customers,
+      total: truncated ? OPTIONS_CAP : customers.length,
+      truncated,
+    });
+  }
+
   static async list(request: FastifyRequest, reply: FastifyReply) {
     const query = request.query as any;
     const search = query.search || '';

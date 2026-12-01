@@ -127,7 +127,7 @@ export function JobCardsView() {
 
   async function loadCustomers() {
     try {
-      const res = await api.get('/customers?limit=100');
+      const res = await api.get('/customers/options');
       setCustomers(res.data.customers || []);
       if (res.data.customers?.length > 0) {
         setForm(f => ({ ...f, customerId: res.data.customers[0].id }));

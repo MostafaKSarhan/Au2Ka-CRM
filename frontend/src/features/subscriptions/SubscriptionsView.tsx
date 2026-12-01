@@ -109,7 +109,7 @@ export function SubscriptionsView() {
     try {
       const [planRes, custRes] = await Promise.all([
         api.get('/plans', { params: { activeOnly: 'true' } }),
-        api.get('/customers', { params: { limit: '100' } }),
+        api.get('/customers/options'),
       ]);
       setPlans(planRes.data.plans || []);
       setCustomers(custRes.data.customers || []);

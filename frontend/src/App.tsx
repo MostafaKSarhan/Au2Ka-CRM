@@ -126,7 +126,11 @@ export default function App() {
 
       {/* Sidebar Layout */}
       <aside 
-        className={`fixed inset-y-0 z-50 w-64 bg-zinc-950 flex flex-col justify-between transition-all duration-300 lg:static ${
+        // الشريط مثبّت بطول الشاشة، وبنوده خمسة عشر ومعها بطاقة المستخدم.
+        // فمتى قصُرت الشاشة — جوّال، أو وضع أفقي — خرج آخر البنود خارجها
+        // ولا سبيل إليه: لا تمرير في عنصر مثبّت بلا overflow. وهو يقفز إلى
+        // الجهة الأخرى مع تغيّر اللغة، فيتكرّر العطب هناك.
+        className={`no-print fixed inset-y-0 z-50 flex w-64 flex-col justify-between overflow-y-auto overscroll-contain bg-zinc-950 transition-all duration-300 lg:static ${
           lang === 'ar' 
             ? `border-l border-zinc-900 lg:right-auto ${isSidebarOpen ? 'right-0' : '-right-64'}`
             : `border-r border-zinc-900 lg:left-auto ${isSidebarOpen ? 'left-0' : '-left-64'}`
@@ -213,7 +217,7 @@ export default function App() {
 
         {/* backdrop-blur creates a stacking context, so the header needs its own
             z-index for the notifications dropdown to sit above the page. */}
-        <header className="relative z-30 h-16 border-b border-zinc-900 flex items-center justify-between px-6 bg-zinc-950/60 backdrop-blur-md">
+        <header className="no-print relative z-30 h-16 border-b border-zinc-900 flex items-center justify-between px-6 bg-zinc-950/60 backdrop-blur-md">
           {/* Mobile/Tablet hamburger & logo trigger */}
           <div className="flex items-center gap-3">
             <button 
