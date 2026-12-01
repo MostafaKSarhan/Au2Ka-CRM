@@ -4,7 +4,7 @@ import { AppError } from '../../utils/appError';
 import { z } from 'zod';
 import {
   calculateHealthScore,
-  generateMonthForSubscribers,
+  generateMonthReports,
   generateMonthlyReport,
   healthBand,
   nextServiceFrom,
@@ -326,9 +326,9 @@ export class InspectionsController {
       return reply.send({ message: 'تم توليد التقرير', result });
     }
 
-    const summary = await generateMonthForSubscribers(y, m);
+    const summary = await generateMonthReports(y, m);
     return reply.send({
-      message: `تم توليد تقارير ${m}/${y} للسيارات المشتركة`,
+      message: `تم توليد تقارير ${m}/${y}`,
       summary,
     });
   }

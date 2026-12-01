@@ -220,23 +220,48 @@ export async function generateMonthlyReport(
 }
 
 /**
- * Generates the month's reports for every subscribed customer's vehicles —
- * the automatic monthly run the scope calls for.
+ * Generates the month's reports.
+ *
+ * يُولَّد التقرير لكل سيارة دخلت الورشة في ذلك الشهر، ولكل سيارة تحت
+ * اشتراك ساري وإن لم تدخل.
+ *
+ * كان يقتصر على المشتركين وحدهم. وهو تضييقٌ لم يطلبه النطاق — نصّه
+ * «التقرير الفني الشهري، قالب واحد» — وأثره أن ورشةً لا اشتراكات فيها
+ * تضغط «توليد تقارير الشهر» فيردّ عليها «صفر تقرير» بعد شهرٍ دخلته
+ * اثنتان وثمانون سيارة. فتبدو الوحدة كلها معطّلة وهي تعمل كما كُتبت.
+ *
+ * والسيارة التي لم تدخل ولا اشتراك لها لا تُولَّد لها تقرير: تقريرٌ
+ * بصفر زيارة وصفر تكلفة ورقةٌ لا تُقرأ، ومئتان منها تُغرق الشاشة
+ * وتُخفي ما يَعني.
  */
-export async function generateMonthForSubscribers(year: number, month: number) {
+export async function generateMonthReports(year: number, month: number) {
+  const start = new Date(Date.UTC(year, month - 1, 1));
+  const end = new Date(Date.UTC(year, month, 1));
+
+  const vehicleIds = new Set<string>();
+
+  // ١) ما دخل الورشة فعلًا في الشهر
+  const active = await prisma.jobCard.findMany({
+    where: { deletedAt: null, entryDate: { gte: start, lt: end }, vehicleId: { not: undefined } },
+    select: { vehicleId: true },
+    distinct: ['vehicleId'],
+  });
+  active.forEach(jc => jc.vehicleId && vehicleIds.add(jc.vehicleId));
+
+  const withVisits = vehicleIds.size;
+
+  // ٢) والمشتركون، وإن لم يدخلوا — فالتقرير مما دفعوا من أجله
   const subscriptions = await prisma.subscription.findMany({
     where: { deletedAt: null, status: 'ACTIVE' },
     select: { customerId: true, vehicleId: true },
   });
-
-  const vehicleIds = new Set<string>();
 
   for (const sub of subscriptions) {
     if (sub.vehicleId) {
       vehicleIds.add(sub.vehicleId);
       continue;
     }
-    // A subscription with no vehicle covers every vehicle the customer owns.
+    // اشتراكٌ بلا سيارة يغطّي كل سيارات صاحبه
     const vehicles = await prisma.vehicle.findMany({
       where: { customerId: sub.customerId, deletedAt: null },
       select: { id: true },
@@ -254,5 +279,5 @@ export async function generateMonthForSubscribers(year: number, month: number) {
     else updated++;
   }
 
-  return { vehicles: vehicleIds.size, created, updated };
+  return { vehicles: vehicleIds.size, withVisits, created, updated };
 }

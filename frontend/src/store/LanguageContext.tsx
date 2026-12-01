@@ -833,7 +833,7 @@ const translations = {
 
     // التقرير الشهري
     monthlyReports: 'التقارير الشهرية',
-    rep_subtitle: 'تقرير فني شهري لكل سيارة مشتركة، بالعربية والإنجليزية، جاهز للطباعة',
+    rep_subtitle: 'تقرير فني شهري لكل سيارة دخلت الورشة هذا الشهر، بالعربية والإنجليزية، جاهز للطباعة',
     rep_generate: 'توليد تقارير الشهر',
     rep_created: 'تقرير جديد',
     rep_updated: 'تقرير محدَّث',
@@ -2079,7 +2079,7 @@ const translations = {
 
     // Monthly report
     monthlyReports: 'Monthly reports',
-    rep_subtitle: 'A monthly technical report for every subscribed vehicle, in Arabic and English, ready to print',
+    rep_subtitle: 'A monthly technical report for every vehicle serviced this month, in Arabic and English, ready to print',
     rep_generate: 'Generate this month',
     rep_created: 'new',
     rep_updated: 'updated',
